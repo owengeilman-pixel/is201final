@@ -1,0 +1,46 @@
+/* Custom styles for Owen Geilman's professional website */
+
+:root {
+    --bs-primary: #002e5d;
+    --bs-primary-rgb: 0, 46, 93;
+}
+
+body {
+    background-color: #ffffff;
+    color: #555555;
+}
+
+h1, h2, h3 {
+    color: #002e5d;
+}
+
+.bg-primary {
+    background-color: #002e5d !important;
+}
+
+.text-primary {
+    color: #002e5d !important;
+}
+
+a {
+    color: #002e5d;
+}
+
+a:hover {
+    color: #0062b8;
+}
+
+.subheading {
+    color: #64748b;
+}
+
+#sideNav .navbar-brand .img-profile {
+    border: 0.5rem solid rgba(255, 255, 255, 0.3);
+    width: 160px;
+    height: 160px;
+    object-fit: cover;
+}
+
+li {
+    margin-bottom: 8px;
+}

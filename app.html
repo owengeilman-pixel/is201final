@@ -1,0 +1,1087 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QB Vision | Quarterback Simulator</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background-color: #e8edf3;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #002e5d;
+        }
+
+        nav {
+            background-color: #001e3c;
+            padding: 18px;
+            text-align: center;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 12px;
+        }
+
+        nav a:hover {
+            text-decoration: underline;
+        }
+
+        .header {
+            background-color: #002e5d;
+            color: white;
+            text-align: center;
+            padding: 35px 15px;
+        }
+
+        .header h1 {
+            font-size: 48px;
+            letter-spacing: 6px;
+            margin: 0;
+        }
+
+        .header p {
+            color: #cbd5e1;
+            margin-bottom: 0;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: 25px auto;
+            padding: 20px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px #00000015;
+        }
+
+        .scoreboard {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stat {
+            background-color: #002e5d;
+            color: white;
+            text-align: center;
+            padding: 15px 5px;
+            border-radius: 6px;
+        }
+
+        .stat span {
+            display: block;
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 6px;
+        }
+
+        #field {
+            width: 100%;
+            display: block;
+            border-radius: 8px;
+            background-color: #246b3b;
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            font-size: 13px;
+            margin: 15px 0;
+        }
+
+        .offense-dot {
+            color: #002e5d;
+        }
+
+        .defense-dot {
+            color: #c62828;
+        }
+
+        .route-dot {
+            color: #b08000;
+        }
+
+        #situation {
+            background-color: #eef3f8;
+            padding: 15px;
+            border-left: 5px solid #002e5d;
+            margin: 20px 0;
+            line-height: 1.6;
+        }
+
+        #phase {
+            color: #64748b;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        #question {
+            font-size: 23px;
+            margin: 12px 0 20px;
+        }
+
+        #answers {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        button {
+            border: none;
+            border-radius: 6px;
+            padding: 15px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .answer {
+            background-color: #eef3f8;
+            color: #002e5d;
+            border: 2px solid #d5dfe9;
+        }
+
+        .answer:hover:not(:disabled) {
+            background-color: #002e5d;
+            color: white;
+        }
+
+        .answer:disabled {
+            cursor: default;
+        }
+
+        .correct {
+            background-color: #16803d !important;
+            color: white !important;
+            border-color: #16803d;
+        }
+
+        .incorrect {
+            background-color: #c62828 !important;
+            color: white !important;
+            border-color: #c62828;
+        }
+
+        #feedback {
+            display: none;
+            padding: 18px;
+            line-height: 1.6;
+            border-radius: 6px;
+            margin-top: 20px;
+        }
+
+        .good-feedback {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        .bad-feedback {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        #nextButton {
+            background-color: #002e5d;
+            color: white;
+            width: 100%;
+            margin-top: 20px;
+            display: none;
+        }
+
+        #nextButton:hover {
+            background-color: #0062b8;
+        }
+
+        .restart {
+            display: block;
+            margin: 20px auto;
+            background-color: white;
+            color: #002e5d;
+            border: 1px solid #002e5d;
+        }
+
+        .instructions {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #555555;
+            margin-top: 25px;
+        }
+
+        .footer {
+            background-color: #002e5d;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                margin: 10px;
+                padding: 12px;
+            }
+
+            .header h1 {
+                font-size: 34px;
+            }
+
+            .scoreboard {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            #answers {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <a href="scratch.html">Football Page</a>
+        <a href="index.html">Professional Website</a>
+    </nav>
+
+    <div class="header">
+        <h1>QB VISION</h1>
+        <p>Read the Defense. Trust Your Eyes. Make the Throw.</p>
+    </div>
+
+    <div class="container">
+
+        <div class="scoreboard">
+            <div class="stat">
+                SCORE
+                <span id="score">0</span>
+            </div>
+
+            <div class="stat">
+                ROUND
+                <span id="round">1/6</span>
+            </div>
+
+            <div class="stat">
+                ACCURACY
+                <span id="accuracy">--</span>
+            </div>
+
+            <div class="stat">
+                STREAK
+                <span id="streak">0</span>
+            </div>
+        </div>
+
+        <svg id="field" viewBox="0 0 800 480"
+             role="img" aria-label="Football formation and defensive coverage diagram"></svg>
+
+        <div class="legend">
+            <span class="offense-dot">● Offensive Players</span>
+            <span class="defense-dot">● Defensive Players</span>
+            <span class="route-dot">━ Receiver Routes</span>
+        </div>
+
+        <div id="situation"></div>
+
+        <div id="phase"></div>
+
+        <h2 id="question"></h2>
+
+        <div id="answers"></div>
+
+        <div id="feedback"></div>
+
+        <button id="nextButton" onclick="advance()">
+            Continue
+        </button>
+
+        <button class="restart" onclick="restartGame()">
+            Restart Simulator
+        </button>
+
+        <div class="instructions">
+            <strong>How to play:</strong>
+            Each round has three decisions. Identify the pre-snap
+            safety shell, watch the defense move after the snap,
+            identify the coverage, and select the best available
+            receiver. Each correct answer earns 100 points.
+            The maximum score is 1,800 points.
+
+            <p>
+                These are simplified educational football scenarios.
+                Actual quarterback progressions depend on the
+                offensive system, defensive leverage, and timing.
+            </p>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        QB Vision | Created by Owen Geilman in collaboration with AI
+    </div>
+
+    <script>
+
+        // Offensive formation: 11 players
+
+        const offense = [
+            [65, 330, "X"],
+            [200, 345, "H"],
+            [340, 330, "LT"],
+            [370, 330, "LG"],
+            [400, 330, "C"],
+            [430, 330, "RG"],
+            [460, 330, "RT"],
+            [600, 345, "Y"],
+            [735, 330, "Z"],
+            [400, 385, "QB"],
+            [455, 385, "RB"]
+        ];
+
+        // Standard two-high defensive alignment
+
+        const twoHigh = [
+            [65, 275, "CB"],
+            [200, 260, "N"],
+            [325, 270, "LB"],
+            [475, 270, "LB"],
+            [735, 275, "CB"],
+            [250, 125, "S"],
+            [550, 125, "S"]
+        ];
+
+        // Standard single-high defensive alignment
+
+        const oneHigh = [
+            [65, 275, "CB"],
+            [200, 260, "N"],
+            [325, 270, "LB"],
+            [475, 270, "LB"],
+            [735, 275, "CB"],
+            [400, 100, "S"],
+            [600, 255, "S"]
+        ];
+
+        // Six simplified coverage scenarios.
+        // Defensive positions represent the coverage at the
+        // moment the quarterback makes a decision.
+
+        const scenarios = [
+
+            {
+                coverage: "Cover 0",
+                shell: "Zero-high",
+                concept: "Mesh",
+                situation: "3rd and 4",
+                pre: [
+                    [65, 285, "CB"],
+                    [200, 290, "N"],
+                    [330, 275, "LB"],
+                    [470, 285, "LB"],
+                    [735, 285, "CB"],
+                    [600, 285, "S"],
+                    [525, 275, "S"]
+                ],
+                post: [
+                    [65, 140],
+                    [365, 260],
+                    [365, 355],
+                    [500, 355],
+                    [735, 140],
+                    [470, 250],
+                    [560, 355]
+                ],
+                rushers: 6,
+                routes: {
+                    X: "M65 330 L65 100",
+                    H: "M200 345 L200 245 L480 245",
+                    Y: "M600 345 L600 225 L320 225",
+                    Z: "M735 330 L735 100",
+                    RB: "M455 385 L520 345 L650 345"
+                },
+                target: "H",
+                read: "The H receiver has gained separation on the shallow crossing route. With no deep safety and six rushers, a quick throw to the open crosser is the best available decision in this scenario.",
+                explanation: "Cover 0 uses man coverage without deep safety help. The defense can bring additional pressure."
+            },
+
+            {
+                coverage: "Cover 1",
+                shell: "Single-high",
+                concept: "Slant / Flat",
+                situation: "2nd and 6",
+                pre: oneHigh,
+                post: [
+                    [90, 230],
+                    [220, 245],
+                    [390, 250],
+                    [470, 330],
+                    [735, 140],
+                    [400, 95],
+                    [605, 250]
+                ],
+                rushers: 4,
+                routes: {
+                    X: "M65 330 L65 260 L230 185",
+                    H: "M200 345 L175 285 L50 285",
+                    Y: "M600 345 L600 235",
+                    Z: "M735 330 L735 100",
+                    RB: "M455 385 L510 330 L650 330"
+                },
+                target: "X",
+                read: "The X receiver has won inside leverage on the slant. The underneath defender is too far inside to contest this window, while the deep safety remains high.",
+                explanation: "Cover 1 is man coverage underneath with one deep safety. An additional defender may play a low-hole or robber responsibility."
+            },
+
+            {
+                coverage: "Cover 2",
+                shell: "Two-high",
+                concept: "Smash",
+                situation: "2nd and 8",
+                pre: twoHigh,
+                post: [
+                    [65, 285],
+                    [230, 270],
+                    [385, 265],
+                    [570, 265],
+                    [735, 285],
+                    [270, 100],
+                    [560, 100]
+                ],
+                rushers: 4,
+                routes: {
+                    X: "M65 330 L65 265 L85 265",
+                    H: "M200 345 L200 205 L65 140",
+                    Y: "M600 345 L600 200",
+                    Z: "M735 330 L735 260",
+                    RB: "M455 385 L500 330 L630 330"
+                },
+                target: "H",
+                read: "The cornerback has stayed underneath the hitch and the half-field safety is inside. Throw the corner route into the space between those defenders.",
+                explanation: "Cover 2 divides the deep field into two halves, with five underneath zone defenders in this four-man rush example."
+            },
+
+            {
+                coverage: "Cover 3",
+                shell: "Two-high",
+                concept: "Flood",
+                situation: "1st and 10",
+                pre: twoHigh,
+                post: [
+                    [100, 90],
+                    [205, 265],
+                    [365, 250],
+                    [520, 260],
+                    [730, 85],
+                    [400, 80],
+                    [700, 300]
+                ],
+                rushers: 4,
+                routes: {
+                    X: "M65 330 L65 245 L190 245",
+                    H: "M200 345 L200 185",
+                    Y: "M600 345 L600 185 L730 185",
+                    Z: "M735 330 L735 45",
+                    RB: "M455 385 L540 310 L765 310"
+                },
+                target: "Y",
+                read: "The vertical route has carried the deep-third defender, and the flat defender has stayed low with the running back. The intermediate out route is open between them.",
+                explanation: "Cover 3 divides the deep field into three zones. Here, a two-high pre-snap shell rotates into a single-high coverage after the snap."
+            },
+
+            {
+                coverage: "Cover 4",
+                shell: "Two-high",
+                concept: "Stick",
+                situation: "3rd and 5",
+                pre: twoHigh,
+                post: [
+                    [100, 110],
+                    [175, 280],
+                    [420, 240],
+                    [610, 290],
+                    [700, 110],
+                    [280, 105],
+                    [520, 105]
+                ],
+                rushers: 4,
+                routes: {
+                    X: "M65 330 L65 65",
+                    H: "M200 345 L200 260 L285 260",
+                    Y: "M600 345 L600 90",
+                    Z: "M735 330 L735 65",
+                    RB: "M455 385 L540 325 L740 325"
+                },
+                target: "H",
+                read: "The H receiver has settled in the available underneath window beyond the first-down marker. The deep defenders are occupied by vertical routes.",
+                explanation: "Cover 4 has four deep quarter responsibilities. In this simplified zone example, three defenders are responsible for underneath coverage."
+            },
+
+            {
+                coverage: "Cover 6",
+                shell: "Two-high",
+                concept: "Smash / Verticals",
+                situation: "2nd and 9",
+                pre: twoHigh,
+                post: [
+                    [65, 285],
+                    [230, 270],
+                    [380, 260],
+                    [575, 255],
+                    [725, 100],
+                    [260, 100],
+                    [520, 100]
+                ],
+                rushers: 4,
+                routes: {
+                    X: "M65 330 L65 265 L85 265",
+                    H: "M200 345 L200 205 L65 140",
+                    Y: "M600 345 L600 65",
+                    Z: "M735 330 L735 65",
+                    RB: "M455 385 L540 325 L650 325"
+                },
+                target: "H",
+                read: "Attack the Cover 2 side of this split-field coverage. The corner route is open behind the flat defender and outside the deep-half safety.",
+                explanation: "Cover 6 combines Cover 4 responsibilities on one side with Cover 2 responsibilities on the other. It is also called quarter-quarter-half."
+            }
+
+        ];
+
+        // Game variables
+
+        let order = [];
+        let currentRound = 0;
+        let phase = 0;
+        let score = 0;
+        let correctAnswers = 0;
+        let totalAnswers = 0;
+        let streak = 0;
+        let locked = false;
+        let animationId = 0;
+
+        const field = document.getElementById("field");
+
+        function shuffle(array) {
+            let result = [...array];
+
+            for (let i = result.length - 1; i > 0; i--) {
+                let j = Math.floor(Math.random() * (i + 1));
+
+                [result[i], result[j]] =
+                    [result[j], result[i]];
+            }
+
+            return result;
+        }
+
+        function getScenario() {
+            return order[currentRound];
+        }
+
+        // Draw the football field
+
+        function drawField() {
+
+            let html = `
+                <rect width="800" height="480"
+                      fill="#246b3b"/>
+                <rect x="15" y="15" width="770" height="450"
+                      fill="none" stroke="white" stroke-width="2"/>
+            `;
+
+            for (let y = 40; y <= 440; y += 40) {
+
+                html += `
+                    <line x1="15" y1="${y}" x2="785" y2="${y}"
+                          stroke="white" opacity="0.45"/>
+                `;
+
+                for (let x of [320, 480]) {
+                    html += `
+                        <line x1="${x}" y1="${y}"
+                              x2="${x + 12}" y2="${y}"
+                              stroke="white" opacity="0.8"/>
+                    `;
+                }
+            }
+
+            html += `
+                <line x1="15" y1="320" x2="785" y2="320"
+                      stroke="#7dd3fc" stroke-width="3"/>
+
+                <text x="25" y="313" fill="white" font-size="12">
+                    LINE OF SCRIMMAGE
+                </text>
+
+                <text x="400" y="35" fill="white"
+                      font-size="13" text-anchor="middle">
+                    OFFENSE ATTACKS UPFIELD ↑
+                </text>
+
+                <g id="routeLayer"></g>
+                <g id="playerLayer"></g>
+            `;
+
+            field.innerHTML = html;
+        }
+
+        // Create a player on the field
+
+        function player(x, y, label, defensive, id) {
+
+            let fill = defensive ? "#c62828" : "#ffffff";
+            let textColor = defensive ? "#ffffff" : "#002e5d";
+            let radius = defensive ? 15 : 13;
+
+            return `
+                <g id="${id}" transform="translate(${x},${y})">
+
+                    <circle r="${radius}"
+                            fill="${fill}"
+                            stroke="${defensive ? "white" : "#002e5d"}"
+                            stroke-width="2"/>
+
+                    <text text-anchor="middle"
+                          dominant-baseline="central"
+                          fill="${textColor}"
+                          font-size="10"
+                          font-weight="bold">${label}</text>
+
+                </g>
+            `;
+        }
+
+        function drawPlayers() {
+
+            let scenario = getScenario();
+            let html = "";
+
+            offense.forEach(function(p, i) {
+                html += player(p[0], p[1], p[2], false, "o" + i);
+            });
+
+            let line = [
+                [325, 300, "DE"],
+                [375, 300, "DT"],
+                [425, 300, "DT"],
+                [475, 300, "DE"]
+            ];
+
+            line.forEach(function(p, i) {
+                html += player(p[0], p[1], p[2], true, "d" + i);
+            });
+
+            scenario.pre.forEach(function(p, i) {
+                html += player(p[0], p[1], p[2], true, "d" + (i + 4));
+            });
+
+            document.getElementById("playerLayer").innerHTML = html;
+        }
+
+        // Animate receiver routes and defensive movement
+
+        function animatePlay() {
+
+            const scenario = getScenario();
+            const routeLayer = document.getElementById("routeLayer");
+            const paths = {};
+
+            routeLayer.innerHTML = "";
+
+            Object.keys(scenario.routes).forEach(function(label) {
+
+                let path = document.createElementNS(
+                    "http://www.w3.org/2000/svg", "path"
+                );
+
+                path.setAttribute("d", scenario.routes[label]);
+                path.setAttribute("fill", "none");
+                path.setAttribute("stroke", "#ffdd57");
+                path.setAttribute("stroke-width", "3");
+                path.setAttribute("stroke-dasharray", "7 5");
+                path.setAttribute("opacity", "0.9");
+
+                routeLayer.appendChild(path);
+                paths[label] = path;
+            });
+
+            const start = performance.now();
+            const duration = 1800;
+
+            function frame(now) {
+
+                let progress = Math.min((now - start) / duration, 1);
+
+                offense.forEach(function(p, i) {
+
+                    let route = paths[p[2]];
+
+                    if (route) {
+
+                        let point = route.getPointAtLength(
+                            route.getTotalLength() * progress
+                        );
+
+                        document.getElementById("o" + i)
+                            .setAttribute(
+                                "transform",
+                                `translate(${point.x},${point.y})`
+                            );
+                    }
+                });
+
+                scenario.pre.forEach(function(p, i) {
+
+                    let destination = scenario.post[i];
+
+                    let x = p[0] +
+                        (destination[0] - p[0]) * progress;
+
+                    let y = p[1] +
+                        (destination[1] - p[1]) * progress;
+
+                    document.getElementById("d" + (i + 4))
+                        .setAttribute(
+                            "transform",
+                            `translate(${x},${y})`
+                        );
+                });
+
+                const rushPositions = [
+                    [350, 355],
+                    [385, 350],
+                    [415, 350],
+                    [450, 355]
+                ];
+
+                const startingX = [325, 375, 425, 475];
+
+                rushPositions.forEach(function(p, i) {
+
+                    let x = startingX[i] +
+                        (p[0] - startingX[i]) * progress;
+
+                    let y = 300 + (p[1] - 300) * progress;
+
+                    document.getElementById("d" + i)
+                        .setAttribute(
+                            "transform",
+                            `translate(${x},${y})`
+                        );
+                });
+
+                if (progress < 1) {
+                    animationId = requestAnimationFrame(frame);
+                } else {
+                    showQuestion();
+                }
+            }
+
+            animationId = requestAnimationFrame(frame);
+        }
+
+        // Update the scoreboard
+
+        function updateStats() {
+
+            document.getElementById("score").textContent = score;
+
+            document.getElementById("round").textContent =
+                Math.min(currentRound + 1, order.length) +
+                "/" + order.length;
+
+            document.getElementById("accuracy").textContent =
+                totalAnswers === 0
+                    ? "--"
+                    : Math.round(correctAnswers / totalAnswers * 100) + "%";
+
+            document.getElementById("streak").textContent = streak;
+        }
+
+        // Start a new round
+
+        function startRound() {
+
+            phase = 0;
+
+            drawField();
+            drawPlayers();
+            updateStats();
+
+            let scenario = getScenario();
+
+            document.getElementById("situation").innerHTML =
+                "<strong>Situation:</strong> " + scenario.situation +
+                "<br><strong>Offensive Concept:</strong> " +
+                scenario.concept;
+
+            showQuestion();
+        }
+
+        // Display the question for the current phase
+
+        function showQuestion() {
+
+            locked = false;
+
+            document.getElementById("feedback").style.display = "none";
+            document.getElementById("nextButton").style.display = "none";
+
+            let options = [];
+            let question = "";
+            let phaseName = "";
+
+            if (phase === 0) {
+
+                phaseName = "PHASE 1 — PRE-SNAP READ";
+
+                question = "What safety shell is the defense showing?";
+
+                options = [
+                    "Zero-high",
+                    "Single-high",
+                    "Two-high"
+                ];
+
+            } else if (phase === 1) {
+
+                phaseName = "PHASE 2 — POST-SNAP READ";
+
+                question = "What coverage is the defense playing?";
+
+                options = [
+                    "Cover 0",
+                    "Cover 1",
+                    "Cover 2",
+                    "Cover 3",
+                    "Cover 4",
+                    "Cover 6"
+                ];
+
+            } else {
+
+                phaseName = "PHASE 3 — MAKE THE THROW";
+
+                question = "Which receiver presents the best throwing opportunity?";
+
+                options = ["X", "H", "Y", "Z", "RB"];
+            }
+
+            document.getElementById("phase").textContent = phaseName;
+            document.getElementById("question").textContent = question;
+
+            let answers = document.getElementById("answers");
+            answers.innerHTML = "";
+
+            options.forEach(function(option) {
+
+                let button = document.createElement("button");
+
+                button.className = "answer";
+                button.textContent = option;
+                button.onclick = function() {
+                    checkAnswer(option, button);
+                };
+
+                answers.appendChild(button);
+            });
+        }
+
+        // Grade the quarterback's decision
+
+        function checkAnswer(selected, button) {
+
+            if (locked) return;
+
+            locked = true;
+
+            const scenario = getScenario();
+
+            let correct;
+            let explanation;
+
+            if (phase === 0) {
+
+                correct = scenario.shell;
+
+                explanation =
+                    "The defense is showing a " +
+                    scenario.shell.toLowerCase() +
+                    " safety alignment. Remember that the shell " +
+                    "does not guarantee the post-snap coverage.";
+
+            } else if (phase === 1) {
+
+                correct = scenario.coverage;
+                explanation = scenario.explanation;
+
+            } else {
+
+                correct = scenario.target;
+                explanation = scenario.read;
+            }
+
+            totalAnswers++;
+
+            if (selected === correct) {
+                score += 100;
+                correctAnswers++;
+                streak++;
+            } else {
+                streak = 0;
+                button.classList.add("incorrect");
+            }
+
+            document.querySelectorAll(".answer").forEach(function(b) {
+
+                b.disabled = true;
+
+                if (b.textContent === correct) {
+                    b.classList.add("correct");
+                }
+            });
+
+            let feedback = document.getElementById("feedback");
+
+            feedback.className =
+                selected === correct
+                    ? "good-feedback"
+                    : "bad-feedback";
+
+            feedback.innerHTML =
+                "<strong>" +
+                (selected === correct
+                    ? "Correct! +100 points"
+                    : "Incorrect. Correct answer: " + correct) +
+                "</strong><br>" + explanation;
+
+            feedback.style.display = "block";
+
+            let next = document.getElementById("nextButton");
+
+            if (phase === 0) {
+                next.textContent = "Snap the Ball";
+            } else if (phase === 1) {
+                next.textContent = "Choose Your Receiver";
+            } else {
+                next.textContent = "Next Play";
+            }
+
+            next.style.display = "block";
+
+            updateStats();
+        }
+
+        // Advance to the next stage of the play
+
+        function advance() {
+
+            if (!locked) return;
+
+            document.getElementById("feedback").style.display = "none";
+            document.getElementById("nextButton").style.display = "none";
+
+            if (phase === 0) {
+
+                phase = 1;
+
+                document.getElementById("answers").innerHTML = "";
+
+                document.getElementById("question").textContent =
+                    "Watch the defense rotate...";
+
+                animatePlay();
+
+            } else if (phase === 1) {
+
+                phase = 2;
+                showQuestion();
+
+            } else {
+
+                currentRound++;
+
+                if (currentRound >= order.length) {
+                    endGame();
+                } else {
+                    startRound();
+                }
+            }
+        }
+
+        // Final game results
+
+        function endGame() {
+
+            let percentage = Math.round(
+                correctAnswers / totalAnswers * 100
+            );
+
+            let rating;
+
+            if (percentage >= 95) {
+                rating = "ELITE FIELD GENERAL";
+            } else if (percentage >= 80) {
+                rating = "STARTING QUARTERBACK";
+            } else if (percentage >= 65) {
+                rating = "DEVELOPING QUARTERBACK";
+            } else {
+                rating = "BACK TO THE FILM ROOM";
+            }
+
+            document.getElementById("phase").textContent =
+                "SIMULATION COMPLETE";
+
+            document.getElementById("question").textContent = rating;
+
+            document.getElementById("answers").innerHTML = "";
+
+            document.getElementById("situation").innerHTML =
+                "<h2>Final Results</h2>" +
+                "<strong>Score:</strong> " + score + " / 1800<br>" +
+                "<strong>Correct Decisions:</strong> " +
+                correctAnswers + " / " + totalAnswers +
+                "<br><strong>Accuracy:</strong> " +
+                percentage + "%";
+
+            document.getElementById("nextButton").style.display = "none";
+
+            document.getElementById("feedback").style.display = "none";
+
+            updateStats();
+        }
+
+        // Restart with a new randomized sequence
+
+        function restartGame() {
+
+            cancelAnimationFrame(animationId);
+
+            order = shuffle(scenarios);
+            currentRound = 0;
+            phase = 0;
+            score = 0;
+            correctAnswers = 0;
+            totalAnswers = 0;
+            streak = 0;
+            locked = false;
+
+            startRound();
+        }
+
+        restartGame();
+
+    </script>
+
+</body>
+</html>
